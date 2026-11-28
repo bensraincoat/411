@@ -13,6 +13,7 @@ import { Link } from "../router";
 import { apiRequest } from "../api/client";
 import type { User } from "../api/types";
 import { logout } from "../api";
+import { BackToTop } from "./BackToTop";
 
 
 export function EyeMark({
@@ -157,6 +158,7 @@ export function AppShell({
 
         {/* Portal entry points belong on the public homepage, not every page. */}
       </footer>
+      <BackToTop />
     </div>
   );
 }
