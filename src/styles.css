@@ -350,3 +350,62 @@ div.history-thumb { overflow:hidden; font-size:0 !important; background:var(--mu
   color: var(--muted-foreground);
   font-size: 14px;
 }
+/* Appointment countdown */
+.appointment-countdown {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+
+.appointment-countdown-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 76px;
+  min-height: 76px;
+  padding: 10px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 10px;
+}
+
+.appointment-countdown-number strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.appointment-countdown-number span {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.appointment-countdown-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.appointment-countdown-text strong {
+  font-size: 14px;
+  color: var(--foreground);
+  line-height: 1.4;
+}
+
+.appointment-countdown-text small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.appointment-pending {
+  padding: 10px 12px;
+  background: var(--muted);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}

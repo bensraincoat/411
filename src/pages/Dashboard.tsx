@@ -22,7 +22,7 @@ import {
 } from "../api";
 
 import { useApi } from "../hooks/useApi";
-
+import { AppointmentCountdown } from "../components/AppointmentCountdown";
 
 const appointmentStatusLabel: Record<Appointment["status"], string> = {
   requested: "Pending",
@@ -391,6 +391,9 @@ export function Dashboard() {
 
             <article className="panel">
               <h2 className="card-title">Next appointment</h2>
+              {nextAppointment && (
+                <AppointmentCountdown appointment={nextAppointment} />
+              )}
 
               {nextAppointment ? (
                 <div className="side-block">
