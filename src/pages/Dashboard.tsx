@@ -8,6 +8,7 @@ import { CalendarPlus, ScanEye } from "lucide-react";
 import { AppShell } from "../components/AppShell";
 import { Button, Input } from "../components/ui";
 import { Link } from "../router";
+import { DownloadScreeningReport } from "../components/DownloadScreeningReport";
 
 import {
   errorMessage,
@@ -61,6 +62,8 @@ export function Dashboard() {
   const {
     data: consents,
     setData: setConsents,
+    loading: consentsLoading,
+    error: consentsError,
   } = useApi(listConsents, []);
 
   const { data: doctors } = useApi(listDoctors, []);
@@ -306,6 +309,23 @@ export function Dashboard() {
                       </p>
                     </div>
                   </div>
+                  <DownloadScreeningReport
+                    scan={featuredScan}
+                    scans={sortedScans}
+                    clinician={
+                      careDoctorName
+                        ? {
+                            name: careDoctorName,
+                            specialty: selectedDoctor?.specialty,
+                            clinic: selectedDoctor?.clinic,
+                          }
+                        : null
+                    }
+                    clinicianReady={
+                      !consentsLoading && !consentsError
+                    }
+                    onSelect={setSelectedScanId}
+                  />
                 </>
               )}
             </article>
