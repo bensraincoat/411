@@ -1,6 +1,5 @@
 import { removeNoteFromPatientView } from "../api/records";
 import { ResearchScanImage } from "../components/ResearchScanImage";
-import { ResearchScanExplanation } from "../components/ResearchScanExplanation";
 import { PatientGreeting } from "../components/PatientDashboardEnhancements";
 import { useState, type FormEvent } from "react";
 import { CalendarPlus, ScanEye } from "lucide-react";
@@ -282,34 +281,8 @@ export function Dashboard() {
                     <span>{new Date(featuredScan.created_at).toLocaleString()}</span>
                   </div>
 
-                  <div className="feature-body">
-                    <ResearchScanImage
-                      scanId={featuredScan.id}
-                      alt={`Retinal image ${featuredScan.filename || featuredScan.id}`}
-                      className="feature-image"
-                    />
-
-                    <div className="feature-info">
-                      <span className={`grade grade-${featuredScan.grade}`}>
-                        Level {featuredScan.grade}
-                      </span>
-                      <h2>{featuredScan.label}</h2>
-                      <p className="feature-confidence">
-                        {(featuredScan.confidence * 100).toFixed(1)}% model confidence
-                      </p>
-
-                      <ResearchScanExplanation
-                        scanId={featuredScan.id}
-                        grade={featuredScan.grade}
-                        label={featuredScan.label}
-                      />
-
-                      <p className="feature-disclaimer">
-                        Experimental research result. Not a diagnosis.
-                      </p>
-                    </div>
-                  </div>
                   <DownloadScreeningReport
+                    key={featuredScan.id}
                     scan={featuredScan}
                     scans={sortedScans}
                     clinician={
@@ -324,7 +297,6 @@ export function Dashboard() {
                     clinicianReady={
                       !consentsLoading && !consentsError
                     }
-                    onSelect={setSelectedScanId}
                   />
                 </>
               )}

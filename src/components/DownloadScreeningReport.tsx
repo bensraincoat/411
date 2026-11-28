@@ -1,257 +1,140 @@
-import {
-  Download,
-  FileChartColumn,
-  Loader2,
-  X
-} from "lucide-react";
-
+import { Download, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { API_BASE_URL, tokenStore } from "../api/client";
 import type { Scan } from "../api/types";
 import { Button } from "./ui";
-
-import {
-  ScreeningReportContent,
-  type ReportClinician
-} from "./ScreeningReportContent";
-
+import { categoryEducation } from "./ResearchScanExplanation";
+import { ReportImageViewer, type ReportImageMode } from "./ReportImageViewer";
+import { fetchReportGradCam, useReportGradCam } from "../hooks/useReportGradCam";
+import type { ReportClinician } from "../utils/screeningReport";
 import "./ScreeningReport.css";
 
-export function DownloadScreeningReport({
-  scan,
-  scans,
-  clinician,
-  clinicianReady,
-  onSelect,
-}: {
+export function DownloadScreeningReport({ scan, scans, clinician, clinicianReady }: {
   scan: Scan;
   scans: Scan[];
   clinician: ReportClinician;
   clinicianReady: boolean;
-  onSelect: (id: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<ReportImageMode>("original");
+  const [requestedHeatmap, setRequestedHeatmap] = useState(false);
+  const [image, setImage] = useState<{ url: string; bytes: Uint8Array }>();
+  const [imageError, setImageError] = useState("");
+  const [heatmapDecodeError, setHeatmapDecodeError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  const [image, setImage] = useState<{
-    id: string;
-    url: string;
-  }>();
-
-  const [readyImage, setReadyImage] = useState("");
-
-  const [imageFailure, setImageFailure] = useState<{
-    id: string;
-    message: string;
-  }>();
-
-  const reportRef = useRef<HTMLDivElement>(null);
+  const exportRequest = useRef<AbortController | null>(null);
+  const heatmap = useReportGradCam(scan.id, requestedHeatmap);
+  const info = categoryEducation[scan.grade];
 
   useEffect(() => {
-    if (!open) return;
-
-    const controller = new AbortController();
+    const control = new AbortController();
     let objectUrl: string | undefined;
-
-    setImage(undefined);
-    setReadyImage("");
-    setImageFailure(undefined);
-    setError("");
+    const token = tokenStore.get();
 
     async function loadImage() {
       try {
-        const token = tokenStore.get();
-
-        if (!token) {
-          throw new Error(
-            "Sign in to view your screening image."
-          );
-        }
-
-        const response = await fetch(
-          `${API_BASE_URL}/api/research-scans/${
-            encodeURIComponent(scan.id)
-          }/image`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            },
-            cache: "no-store",
-            signal: controller.signal,
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Screening image unavailable.");
-        }
-
-        const blob = await response.blob();
-
-        if (controller.signal.aborted) return;
-
-        objectUrl = URL.createObjectURL(blob);
-
-        setImage({
-          id: scan.id,
-          url: objectUrl
+        if (!token) throw new Error("Sign in to view your screening image.");
+        const response = await fetch(`${API_BASE_URL}/api/research-scans/${encodeURIComponent(scan.id)}/image`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+          signal: control.signal,
         });
-
+        if (!response.ok) throw new Error("Screening image unavailable.");
+        const blob = await response.blob();
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        if (control.signal.aborted || tokenStore.get() !== token) return;
+        objectUrl = URL.createObjectURL(blob);
+        setImage({ url: objectUrl, bytes });
       } catch (err) {
-        if (!controller.signal.aborted) {
-          setImageFailure({
-            id: scan.id,
-            message:
-              err instanceof Error
-                ? err.message
-                : "Image unavailable.",
-          });
-        }
+        if (!control.signal.aborted) setImageError(err instanceof Error ? err.message : "Image unavailable.");
       }
     }
 
     void loadImage();
-
     return () => {
-      controller.abort();
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
+      control.abort();
+      exportRequest.current?.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
+  }, [scan.id]);
 
-  }, [open, scan.id]);
+  function selectMode(next: ReportImageMode) {
+    setMode(next);
+    if (next !== "original") setRequestedHeatmap(true);
+  }
 
   async function download() {
-    if (
-      !reportRef.current ||
-      busy ||
-      readyImage !== scan.id
-    ) return;
-
-    const report = reportRef.current;
+    if (!image || busy || exportRequest.current) return;
     const token = tokenStore.get();
-
-    setError("");
+    if (!token) { setError("Sign in to download your report."); return; }
+    const control = new AbortController();
+    exportRequest.current = control;
     setBusy(true);
-
+    setError("");
+    setMessage("");
     try {
-      const { saveScreeningReport } =
-        await import("../utils/screeningReport");
-
-      await saveScreeningReport(
-        report,
-        scan.id,
-        () =>
-          Boolean(token) &&
-          tokenStore.get() === token &&
-          report.isConnected &&
-          report.dataset.scanId === scan.id
-      );
-
+      const { buildScreeningReport } = await import("../utils/screeningReport");
+      let overlay = heatmapDecodeError ? undefined : heatmap.data;
+      if (!overlay) {
+        try { overlay = await fetchReportGradCam(scan.id, control.signal); }
+        catch { /* Export the original if model explanations are unavailable. */ }
+      }
+      if (control.signal.aborted || tokenStore.get() !== token) return;
+      const { doc, hasOverlay } = buildScreeningReport({
+        scan, scans, original: image.bytes, heatmap: overlay,
+        clinician, clinicianReady, overview: info?.overview,
+      });
+      doc.save(`openI-Screening-Report-${scan.id.slice(0, 8)}.pdf`);
+      setMessage(hasOverlay ? "Screening report downloaded." : "Report downloaded. Grad-CAM was unavailable.");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not create the report. Please try again."
-      );
-
+      if (!control.signal.aborted) setError(err instanceof Error ? err.message : "Unable to create report.");
     } finally {
-      setBusy(false);
+      exportRequest.current = null;
+      if (!control.signal.aborted) setBusy(false);
     }
   }
 
   return (
-    <section className="sr-container">
-
-      <div className="sr-controls">
-
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy}
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-        >
-          {open
-            ? <X aria-hidden="true" />
-            : <FileChartColumn aria-hidden="true" />
-          }
-
-          {open
-            ? "Close report"
-            : "View screening report"
-          }
-        </Button>
-
-        {open && (
-          <Button
-            type="button"
-            disabled={busy || readyImage !== scan.id}
-            onClick={download}
-          >
-            {busy
-              ? <Loader2
-                  className="animate-spin"
-                  aria-hidden="true"
-                />
-              : <Download aria-hidden="true" />
-            }
-
-            {busy
-              ? "Preparing PDF..."
-              : "Download PDF"
-            }
+    <div className="compact-screening-result">
+      <div className={`feature-body compact-screening-body${mode === "compare" ? " compact-screening-compare" : ""}`}>
+        <ReportImageViewer
+          mode={mode} onMode={selectMode} busy={busy}
+          imageUrl={image?.url} imageError={imageError}
+          onImageError={() => { setImageError("Image unavailable."); setImage(undefined); }}
+          heatmapUrl={heatmap.data?.overlay} heatmapLoading={heatmap.loading}
+          heatmapError={heatmap.error || heatmapDecodeError}
+          onHeatmapLoad={() => setHeatmapDecodeError("")}
+          onHeatmapError={() => setHeatmapDecodeError("Could not display Grad-CAM.")}
+          onRetry={() => { setHeatmapDecodeError(""); heatmap.retry(); }}
+        />
+        <div className="feature-info compact-screening-info">
+          <span className="grade">Level {scan.grade}</span>
+          <h2>{scan.label}</h2>
+          <p className="muted-copy">YOLO26 Nano</p>
+          <Button type="button" disabled={!image || busy || heatmap.loading} onClick={download}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+            {busy ? "Preparing PDF..." : "Download PDF"}
           </Button>
-        )}
-
-      </div>
-
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {open && (
-        <div
-          className="sr-paper"
-          data-screening-report
-          data-scan-id={scan.id}
-          ref={reportRef}
-        >
-          <ScreeningReportContent
-            scan={scan}
-            scans={scans}
-            clinician={clinician}
-            clinicianReady={clinicianReady}
-            busy={busy}
-            imageUrl={
-              image?.id === scan.id
-                ? image.url
-                : undefined
-            }
-            imageError={
-              imageFailure?.id === scan.id
-                ? imageFailure.message
-                : undefined
-            }
-            onSelect={onSelect}
-            onImageLoad={() => setReadyImage(scan.id)}
-            onImageError={() => {
-              setReadyImage("");
-
-              setImageFailure({
-                id: scan.id,
-                message: "Image unavailable."
-              });
-
-              setImage(undefined);
-            }}
-          />
+          {message && <p role="status" className="muted-copy">{message}</p>}
+          {error && <p role="alert" className="form-error">{error}</p>}
+          <p className="feature-disclaimer">Research screening result, not a diagnosis.</p>
         </div>
-      )}
-
-    </section>
+      </div>
+      <div className="compact-screening-explanations">
+        <details className="sr-explanation-details">
+          <summary>Understanding this grade</summary>
+          <p><strong>{info?.title || scan.label}</strong></p>
+          <p>{info?.overview}</p>
+          <p><strong>How eye specialists assess this category</strong></p>
+          <p>{info?.typicalFindings}</p>
+        </details>
+        <details className="sr-explanation-details">
+          <summary>Technical Grad-CAM details</summary>
+          <p>Grad-CAM uses gradient-weighted activation mapping to visualize the spatial features that influenced the classification.</p>
+          {heatmap.data && <p>Method: {heatmap.data.method}{heatmap.data.layer ? ` / Layer: ${heatmap.data.layer}` : ""}</p>}
+        </details>
+      </div>
+    </div>
   );
 }

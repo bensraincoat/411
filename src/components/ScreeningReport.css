@@ -1,321 +1,53 @@
-.sr-container {
-  margin-top: 22px;
+.feature-body.compact-screening-body {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
 }
-
-.sr-controls {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
+.feature-body.compact-screening-compare { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.feature-info.compact-screening-info { align-self: center; }
+.compact-screening-info .grade { background: var(--muted); color: var(--foreground); }
+.compact-screening-explanations { display: grid; gap: 10px; margin-top: 20px; }
+.sr-image-panel { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.sr-view-controls {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--muted);
 }
-
-.sr-paper {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  border: 1px solid #d7e2df;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  color: #203a3d;
-  font: 14px/1.45 Arial, sans-serif;
+.sr-view-controls button {
+  flex: 1; border: 0; border-radius: 5px; background: transparent; color: var(--foreground);
+  font-weight: 600; font-size: 13px; padding: 8px 7px; cursor: pointer;
 }
-
-.sr-paper *,
-.sr-paper *::before,
-.sr-paper *::after {
-  box-sizing: border-box;
-  border-color: #d7e2df;
+.sr-view-controls button.sr-view-active { color: var(--primary-foreground); background: var(--primary); }
+.sr-view-controls button:hover:not(:disabled):not(.sr-view-active) { background: var(--accent); }
+.sr-view-controls button:disabled { cursor: not-allowed; opacity: .7; }
+.sr-photo-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+.sr-photo-grid.sr-photo-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sr-photo-grid figure { margin: 0; min-width: 0; text-align: center; display: grid; gap: 5px; }
+.sr-photo-grid img {
+  display: block; width: 100%; height: 240px; object-fit: contain; background: #1d2021;
+  border-radius: var(--radius);
 }
-
-.sr-paper h3,
-.sr-paper p {
-  margin: 0;
+.sr-photo-compare img { height: 190px; }
+.sr-photo-grid figcaption { color: var(--muted-foreground); font-size: 12px; }
+.sr-photo-grid p, .sr-heatmap-placeholder {
+  min-height: 190px; display: grid; gap: 8px; place-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; color: var(--muted-foreground); padding: 8px;
 }
-
-.sr-paper h3 {
-  font: 700 15px/1.3 Arial, sans-serif;
-  margin-bottom: 8px;
+.sr-heatmap-placeholder button {
+  background: var(--card); color: var(--primary); border: 1px solid var(--input);
+  border-radius: var(--radius); padding: 6px; cursor: pointer;
 }
-
-/* Report header */
-
-.sr-header {
-  background: #076678;
-  color: #fff;
-  padding: 20px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.sr-heatmap-note { color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.sr-explanation-details {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 16px; background: var(--card);
 }
-
-.sr-header strong {
-  font-size: 30px;
-  display: block;
-  line-height: 1.25;
+.sr-explanation-details summary { color: var(--foreground); font-weight: 600; cursor: pointer; font-size: 14px; }
+.sr-explanation-details p { margin-top: 8px; color: var(--muted-foreground); font-size: 14px; line-height: 1.55; }
+@media (max-width: 650px) {
+  .feature-body.compact-screening-body, .feature-body.compact-screening-compare { grid-template-columns: 1fr; }
+  .feature-info.compact-screening-info { align-self: auto; }
 }
-
-.sr-header span {
-  display: block;
-  font-size: 12px;
-}
-
-.sr-body {
-  padding: 22px;
-  display: grid;
-  gap: 18px;
-}
-
-/* Screening information */
-
-.sr-meta {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.sr-meta div {
-  display: grid;
-  gap: 2px;
-}
-
-.sr-meta span,
-.sr-note,
-.sr-paper small {
-  color: #536665;
-  font-size: 11px;
-}
-
-.sr-meta strong {
-  font-size: 13px;
-}
-
-/* Retinal image and circular chart */
-
-.sr-result-grid {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 14px;
-  align-items: stretch;
-}
-
-.sr-image-panel,
-.sr-score-panel {
-  border: 1px solid #d7e2df;
-  border-radius: 10px;
-  padding: 12px;
-  background: #f7faf9;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.sr-image-panel img {
-  display: block;
-  width: 100%;
-  height: 192px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
-.sr-image-panel p {
-  min-height: 120px;
-  display: grid;
-  align-items: center;
-}
-
-.sr-score-ring {
-  width: min(145px, 100%);
-  height: auto;
-  display: block;
-}
-
-.sr-score-panel strong {
-  font-size: 15px;
-}
-
-/* Color-coded severity scale */
-
-.sr-levels {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.sr-level {
-  min-width: 0;
-  min-height: 63px;
-  padding: 7px 3px;
-  background: #f4f7f6;
-  border: 1px solid #d7e2df;
-  border-top: 4px solid;
-  border-radius: 6px;
-  text-align: center;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-}
-
-.sr-level strong {
-  font-size: 16px;
-}
-
-.sr-level span {
-  font-size: 10px;
-  overflow-wrap: anywhere;
-}
-
-.sr-level-selected {
-  background: #e6f3f0;
-  border-bottom: 2px solid #076678;
-}
-
-.sr-level-selected small {
-  font-size: 10px;
-  font-weight: 700;
-  color: #076678;
-}
-
-/* Interactive screening history */
-
-.sr-history {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  padding-top: 8px;
-}
-
-.sr-history-item {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid #d7e2df;
-  border-radius: 7px;
-  padding: 6px 4px;
-  background: #f7faf9;
-  color: #203a3d;
-  font: 12px/1.3 Arial, sans-serif;
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-  cursor: pointer;
-  text-align: center;
-}
-
-.sr-history-selected {
-  border: 2px solid #076678;
-  padding: 5px 3px;
-  background: #e6f3f0;
-}
-
-.sr-history-item:hover:not(:disabled) {
-  background: #e6f3f0;
-}
-
-.sr-history-item:focus-visible {
-  outline: 2px solid #076678;
-  outline-offset: 2px;
-}
-
-.sr-history-item:disabled {
-  cursor: default;
-}
-
-.sr-bar-track {
-  height: 66px;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border-bottom: 1px solid #8b9b98;
-}
-
-.sr-bar {
-  width: 65%;
-  max-width: 44px;
-  border-radius: 3px 3px 0 0;
-}
-
-/* Selected ophthalmologist */
-
-.sr-clinician {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px;
-  border: 1px solid #d7e2df;
-  border-radius: 8px;
-  background: #f7faf9;
-}
-
-.sr-clinician svg {
-  color: #076678;
-  flex-shrink: 0;
-}
-
-.sr-clinician h3 {
-  margin-bottom: 2px;
-}
-
-.sr-clinician p {
-  margin-top: 2px;
-  font-size: 12px;
-}
-
-.sr-clinician small {
-  display: block;
-  margin-top: 4px;
-}
-
-/* Research disclaimer and footer */
-
-.sr-disclaimer {
-  background: #fff5dc;
-  color: #62471a;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 12px;
-}
-
-.sr-disclaimer p {
-  margin-top: 4px;
-  font-size: 11px;
-}
-
-.sr-footer {
-  display: grid;
-  gap: 3px;
-  font-size: 10px;
-  color: #536665;
-  overflow-wrap: anywhere;
-}
-
-/* Mobile responsiveness */
-
-@media (max-width: 600px) {
-  .sr-body {
-    padding: 12px;
-    gap: 14px;
-  }
-
-  .sr-result-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .sr-header {
-    padding: 12px;
-  }
-
-  .sr-history {
-    flex-wrap: wrap;
-  }
-
-  .sr-history-item {
-    flex-basis: 28%;
-  }
+@media (max-width: 480px) {
+  .sr-photo-compare img { height: 135px; }
+  .sr-view-controls button { padding-inline: 5px; font-size: 12px; }
 }
