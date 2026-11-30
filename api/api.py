@@ -519,6 +519,20 @@ def propose_reschedule_route(appointment_id):
 
     if not new_date.strip() or not new_time.strip():
         return jsonify({"error": "Date and time are required"}), 400
+    from datetime import datetime
+
+    try:
+        proposed_datetime = datetime.strptime(
+            f"{new_date.strip()} {new_time.strip()}",
+            "%Y-%m-%d %H:%M"
+
+        )
+    except ValueError:
+        return jsonify({"error": "Invalid date or time format"}), 400
+
+    if proposed_datetime <= datetime.now():
+        return jsonify({"error": "Proposed date and time must be in the future"}), 400
+
 
     proposal = create_reschedule_proposal(
         appointment_id,

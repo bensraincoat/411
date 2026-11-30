@@ -66,6 +66,16 @@ async function submitReschedule(appointmentId: string) {
     return;
   }
 
+const selectedDateTime = new Date(`${proposedDate}T${proposedTime}`);
+
+if (
+  Number.isNaN(selectedDateTime.getTime()) ||
+  selectedDateTime <= new Date()
+) {
+    setError("Please select a future date and time.");
+    return;
+}
+
   setBusyId(appointmentId);
   setError("");
 
@@ -189,6 +199,9 @@ async function submitReschedule(appointmentId: string) {
                       <input
                         type="date"
                         aria-label="Proposed date"
+                        min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                          .toISOString()
+                          .slice(0, 10)}
                         value={proposedDate}
                         onChange={(e) => setProposedDate(e.target.value)}
                       />
@@ -196,6 +209,14 @@ async function submitReschedule(appointmentId: string) {
                       <input
                         type="time"
                         aria-label="Proposed time"
+                        min={
+                          proposedDate ===
+                          new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                          .toISOString()
+                          .slice(0, 10)
+                          ? new Date().toTimeString().slice(0, 5)
+                          : undefined
+                        }
                         value={proposedTime}
                         onChange={(e) => setProposedTime(e.target.value)}
                       />
