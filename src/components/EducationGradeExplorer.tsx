@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Layers } from "lucide-react";
+import { ArrowUpRight, Eye, Layers, ShieldCheck } from "lucide-react";
 import type { Grade } from "../api/types";
 import { EDUCATION_GRADES } from "../data/educationGrades";
 
@@ -36,21 +36,43 @@ export function EducationGradeExplorer() {
           <span className={`grade grade-${selected.grade}`}>Grade {selected.grade} · {selected.label}</span>
           <h3>{selected.fullName}</h3>
           <p>{selected.summary}</p>
+          <div className="education-grade-facts">
+            <div className="education-grade-fact">
+              <h4><Eye size={17} aria-hidden="true" /> What happens in the retina</h4>
+              <p>{selected.retinalChanges}</p>
+            </div>
+            <div className="education-grade-fact">
+              <h4><ShieldCheck size={17} aria-hidden="true" /> Why it matters</h4>
+              <p>{selected.whyItMatters}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <p className="education-grade-note">
-        These are educational classifications, not your screening result or a diagnosis.
-      </p>
-      <a
-        className="text-link education-source"
-        href="https://www.aao.org/young-ophthalmologists/yo-info/article/how-to-classify-diabetic-eye"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Read about classification at the American Academy of Ophthalmology (opens in a new tab)"
-      >
-        Source: American Academy of Ophthalmology <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
+      <div className="education-grade-guidance">
+        <p><strong>NPDR</strong> means nonproliferative diabetic retinopathy. <strong>PDR</strong> means proliferative diabetic retinopathy, where abnormal new blood vessels develop.</p>
+        <p>These are educational classifications, not your screening result or a diagnosis.</p>
+      </div>
+      <div className="education-grade-sources" aria-label="Education sources">
+        <a
+          className="text-link education-source"
+          href="https://www.aao.org/young-ophthalmologists/yo-info/article/how-to-classify-diabetic-eye"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Read about classification at the American Academy of Ophthalmology (opens in a new tab)"
+        >
+          American Academy of Ophthalmology <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+        <a
+          className="text-link education-source"
+          href="https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/diabetic-retinopathy"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Read about diabetic retinopathy at the National Eye Institute (opens in a new tab)"
+        >
+          National Eye Institute <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
     </section>
   );
 }

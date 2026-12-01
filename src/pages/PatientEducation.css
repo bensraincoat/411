@@ -214,3 +214,50 @@
   .education-grade-detail { gap: 10px; padding: 14px; }
   .education-grade-detail-icon { display: none; }
 }
+
+/* Expanded grade descriptions remain compact and follow both theme palettes. */
+.education-grade-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.education-grade-fact {
+  min-width: 0;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-grade-fact h4 {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.education-grade-fact h4 svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.education-grade-fact p { font-size: 14px; line-height: 1.5; }
+.education-grade-guidance {
+  display: grid;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.education-grade-guidance strong { color: var(--foreground); }
+.education-grade-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+@media (max-width: 780px) {
+  .education-grade-facts { grid-template-columns: 1fr; }
+}
