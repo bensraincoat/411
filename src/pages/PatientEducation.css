@@ -307,3 +307,35 @@
     flex: none;
   }
 }
+
+/* Symptom education uses distinct, readable notices in both themes. */
+.education-symptoms { scroll-margin-top: 110px; }
+.education-symptom-note,
+.education-urgent-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+}
+.education-symptom-note {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.education-symptom-note > svg,
+.education-urgent-note > svg { flex: none; margin-top: 2px; }
+.education-symptom-note > svg { color: var(--primary); }
+.education-symptom-note p,
+.education-urgent-note p {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.education-urgent-note {
+  border: 1px solid color-mix(in oklab, var(--destructive) 40%, var(--border));
+  background: color-mix(in oklab, var(--destructive) 7%, var(--card));
+  color: var(--foreground);
+}
+.education-urgent-note > svg,
+.education-urgent-note h3 { color: var(--destructive); }
+.education-urgent-note h3 { font-size: 15px; font-weight: 700; }
