@@ -134,3 +134,83 @@
 @media (max-width: 620px) {
   .patient-education .education-intro { padding: 20px; }
 }
+
+/* Interactive DR grade explorer, using the portal's existing severity hues. */
+.education-stages { scroll-margin-top: 110px; }
+
+.education-grade-selector {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.education-grade-choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 76px;
+  text-align: center;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.education-grade-choice:hover { border-color: var(--primary); }
+.education-grade-choice[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.education-grade-number {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+.education-grade-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.education-grade-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-grade-detail-icon {
+  width: 52px;
+  height: 52px;
+}
+.education-grade-detail-icon svg { width: 24px; height: 24px; }
+.education-grade-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.education-grade-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.education-grade-copy p, .education-grade-note { color: var(--muted-foreground); }
+.education-grade-note { font-size: 13px; }
+
+@media (max-width: 620px) {
+  .education-grade-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .education-grade-choice { min-height: 65px; }
+  .education-grade-detail { gap: 10px; padding: 14px; }
+  .education-grade-detail-icon { display: none; }
+}
