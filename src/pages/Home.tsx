@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BookOpen,
   ClipboardPlus,
   ScanEye,
   ScanSearch,
@@ -71,9 +72,9 @@ export function Home() {
             </p>
 
             <div className="hero-actions">
-              <Link className="btn btn-lg" to="/analyze">
-                Start a screening
-                <ArrowRight />
+              <Link className="btn btn-lg" to="/learn">
+                <BookOpen aria-hidden="true" />
+                Learn about diabetic retinopathy
               </Link>
 
               <Link className="text-link" to="/auth">

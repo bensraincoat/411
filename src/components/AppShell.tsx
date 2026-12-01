@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
 import { Link } from "../router";
 import { apiRequest } from "../api/client";
@@ -48,6 +49,7 @@ export function AppShell({
     localStorage.getItem("openi.token")
   );
   const { theme, toggle } = useTheme();
+  const { pathname } = useLocation();
 
   // Resolve the authenticated account role from Flask, not a guess or URL.
   const [portalRole, setPortalRole] = useState<"patient" | "doctor" | null>(null);
@@ -109,7 +111,7 @@ export function AppShell({
               {theme === "dark" ? <Sun /> : <Moon />}
             </button>
 
-            {!signedIn && (
+            {!signedIn && pathname !== "/" && (
               <Link to="/book" className="btn btn-ghost btn-sm header-booking">
                 <CalendarDays /> Book an appointment
               </Link>
