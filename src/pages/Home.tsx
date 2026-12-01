@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  ClipboardPlus,
   ScanEye,
   ScanSearch,
   Share2,
@@ -39,12 +38,6 @@ const roles = [
     text: "Keep your screening history in one place and choose who can see it.",
     to: "/auth?role=patient",
     cta: "Patient portal",
-  },
-  {
-    icon: ClipboardPlus,
-    title: "Nurses",
-    text: "Upload photographs during a visit and pass results to the care team.",
-    soon: true,
   },
   {
     icon: Stethoscope,
@@ -108,19 +101,16 @@ export function Home() {
             <h2 id="team-heading" className="home-heading">Built for the whole care team</h2>
 
             <ul className="home-list">
-              {roles.map(({ icon: Icon, title, text, to, cta, soon }) => (
+              {roles.map(({ icon: Icon, title, text, to, cta }) => (
                 <li key={title}>
                   <Icon aria-hidden="true" />
                   <div>
                     <strong>
                       {title}
-                      {soon && <span className="soon-tag">Coming soon</span>}
-                      {to && (
-                        <Link className="text-link" to={to}>
-                          {cta}
-                          <ArrowRight />
-                        </Link>
-                      )}
+                      <Link className="text-link" to={to}>
+                        {cta}
+                        <ArrowRight />
+                      </Link>
                     </strong>
                     <span>{text}</span>
                   </div>
