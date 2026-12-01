@@ -261,3 +261,49 @@
 @media (max-width: 780px) {
   .education-grade-facts { grid-template-columns: 1fr; }
 }
+
+/* Original educational retinal diagrams, independent of model inputs. */
+.education-retina-figure {
+  display: grid;
+  gap: 8px;
+  flex: 0 0 clamp(175px, 25%, 230px);
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-retina-kicker {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.education-retina-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.education-retina-figure figcaption {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.education-retina-figure figcaption strong { color: var(--foreground); }
+.education-retina-figure figcaption small {
+  font-size: 11px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 780px) {
+  .education-grade-detail { flex-direction: column; align-items: stretch; }
+  .education-retina-figure {
+    width: min(100%, 264px);
+    align-self: center;
+    flex: none;
+  }
+}

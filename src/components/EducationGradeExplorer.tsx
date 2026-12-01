@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ArrowUpRight, Eye, Layers, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Eye, ShieldCheck } from "lucide-react";
 import type { Grade } from "../api/types";
 import { EDUCATION_GRADES } from "../data/educationGrades";
+import { EducationRetinaIllustration } from "./EducationRetinaIllustration";
 
 export function EducationGradeExplorer() {
   const [grade, setGrade] = useState<Grade>(0);
@@ -31,7 +32,7 @@ export function EducationGradeExplorer() {
       </div>
 
       <div className="education-grade-detail" aria-live="polite" aria-atomic="true">
-        <div className="education-fact-icon education-grade-detail-icon" aria-hidden="true"><Layers /></div>
+        <EducationRetinaIllustration grade={selected.grade} />
         <div className="education-grade-copy">
           <span className={`grade grade-${selected.grade}`}>Grade {selected.grade} · {selected.label}</span>
           <h3>{selected.fullName}</h3>
