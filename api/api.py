@@ -36,6 +36,12 @@ from appointments_db import (
     get_appointments_for_doctor,
     get_appointment_by_id,
     update_appointment_status,
+    create_notification,
+    get_notifications_for_patient,
+    mark_notification_as_read,
+    create_reschedule_proposal,
+    get_reschedule_proposals_for_patient,
+    respond_to_reschedule_proposal,
 )
 
 from doctor_notes_db import (
@@ -315,7 +321,7 @@ def doctors():
             "id": doctor["id"],
             "name": doctor["full_name"],
             "specialty": "Ophthalmologist",
-            "clinic": doctor["clinic"] or "Clinic not provided", 
+            "clinic": doctor["clinic"] or "Clinic not provided",
         })
 
     return jsonify(results)
@@ -370,7 +376,7 @@ def create_appointment_route():
         return jsonify({"error": "Choose a future appointment time"}), 400
 
     doctor = get_user_by_id(doctor_id)
-        
+
 
     if doctor is None or doctor["role"] != "doctor":
         return jsonify({
@@ -442,7 +448,157 @@ def change_appointment_status_route(appointment_id):
         return jsonify({
             "error": "Request was already processed or the slot conflicts with a confirmed appointment"
         }), 409
+
+    if new_status == "confirmed":
+        title = "Appointment Confirmed"
+        message = f"Your appointment on {updated['date']} at {updated['time']} has been confirmed."
+
+    else:
+        title = "Appointment Declined"
+        message = f"Your appointment request for {updated['date']} at{updated['time']} " "was declined."
+
+
+    create_notification(
+        patient_id=updated["patient_id"],
+        appointment_id=updated["id"],
+        title=title,
+        message=message,
+    )
+
+
+
     return jsonify(updated)
+
+@app.route("/api/notifications", methods=["GET"])
+def list_notifications_route():
+    user = authenticated_user()
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+
+    if user["role"] != "patient":
+        return jsonify({"error": "Patient access required"}), 403
+
+    notifications = get_notifications_for_patient(user["id"])
+    return jsonify(notifications)
+
+
+@app.route("/api/notifications/<notification_id>/read", methods=["PATCH"])
+def mark_notification_read_route(notification_id):
+    user = authenticated_user()
+
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+
+    if user["role"] != "patient":
+        return jsonify({"error": "Patient access required"}), 403
+
+    updated = mark_notification_as_read(notification_id, user["id"])
+
+    if not updated:
+        return jsonify({"error": "Notification not found"}), 404
+
+    return jsonify({"message": "Notification marked as read"})
+
+
+@app.route("/api/appointments/<appointment_id>/reschedule-proposal", methods=["POST"])
+def propose_reschedule_route(appointment_id):
+    user = authenticated_user()
+
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+
+    if user["role"] != "doctor":
+        return jsonify({"error": "Doctor access required"}), 403
+
+    data = request.get_json(silent=True) or {}
+    new_date = data.get("date")
+    new_time = data.get("time")
+
+    if not isinstance(new_date, str) or not isinstance(new_time, str):
+        return jsonify({"error": "Date and time are required"}), 400
+
+    if not new_date.strip() or not new_time.strip():
+        return jsonify({"error": "Date and time are required"}), 400
+    from datetime import datetime
+
+    try:
+        proposed_datetime = datetime.strptime(
+            f"{new_date.strip()} {new_time.strip()}",
+            "%Y-%m-%d %H:%M"
+
+        )
+    except ValueError:
+        return jsonify({"error": "Invalid date or time format"}), 400
+
+    if proposed_datetime <= datetime.now():
+        return jsonify({"error": "Proposed date and time must be in the future"}), 400
+
+
+    proposal = create_reschedule_proposal(
+        appointment_id,
+        user["id"],
+        new_date.strip(),
+        new_time.strip()
+    )
+
+    if proposal is None:
+        return jsonify({"error": "Unable to propose reschedule"}), 409
+
+    create_notification(
+        patient_id=proposal["patient_id"],
+        appointment_id=appointment_id,
+        title="Appointment Reschedule Proposed",
+        message=f"Your doctor proposed a new appointment on {new_date} at {new_time}."
+    )
+
+    return jsonify(proposal), 201
+
+
+@app.route("/api/reschedule-proposals", methods=["GET"])
+def list_reschedule_proposals_route():
+    user = authenticated_user()
+
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+
+    if user["role"] != "patient":
+        return jsonify({"error": "Patient access required"}), 403
+
+    proposals = get_reschedule_proposals_for_patient(user["id"])
+
+    return jsonify(proposals)
+
+
+@app.route("/api/reschedule-proposals/<proposal_id>/respond", methods=["PATCH"])
+def respond_to_proposal_route(proposal_id):
+    user = authenticated_user()
+
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+
+    if user["role"] != "patient":
+        return jsonify({"error": "Patient access required"}), 403
+
+    data = request.get_json(silent=True) or {}
+    accept = data.get("accept")
+
+    if not isinstance(accept, bool):
+        return jsonify({"error": "Accept must be true or false"}), 400
+
+    result = respond_to_reschedule_proposal(
+        proposal_id,
+        user["id"],
+        accept
+    )
+
+    if result is None:
+        return jsonify({
+            "error": "Proposal unavailable or appointment time conflicts"
+        }), 409
+
+    return jsonify(result)
+
+
 # -------------------------------------------------
 # Doctor portal
 # -------------------------------------------------

@@ -1,13 +1,24 @@
-import { removeNoteFromPatientView } from "../api/records";
+import {
+  removeNoteFromPatientView,
+  listMyNotifications,
+  markNotificationAsRead,
+  listMyRescheduleProposals,
+  respondToRescheduleProposal,
+  type PatientNotification,
+  type RescheduleProposal,
+} from "../api/records";
+
+
 import { ResearchScanImage } from "../components/ResearchScanImage";
-import { ResearchScanExplanation } from "../components/ResearchScanExplanation";
 import { PatientGreeting } from "../components/PatientDashboardEnhancements";
 import { useState, type FormEvent } from "react";
-import { CalendarPlus, ScanEye } from "lucide-react";
+import { Bell, CalendarPlus, ScanEye } from "lucide-react";
 
 import { AppShell } from "../components/AppShell";
 import { Button, Input } from "../components/ui";
 import { Link } from "../router";
+import { DownloadScreeningReport } from "../components/DownloadScreeningReport";
+
 
 import {
   errorMessage,
@@ -22,7 +33,7 @@ import {
 } from "../api";
 
 import { useApi } from "../hooks/useApi";
-
+import { AppointmentCountdown } from "../components/AppointmentCountdown";
 
 const appointmentStatusLabel: Record<Appointment["status"], string> = {
   requested: "Pending",
@@ -45,9 +56,11 @@ export function Dashboard() {
   const [clinicianPicker, setClinicianPicker] = useState(false);
   const [clinicianError, setClinicianError] = useState("");
   const [savingDoctorId, setSavingDoctorId] = useState<string | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const { data: scans } = useApi(listMyScans, []);
   const [showAllScans, setShowAllScans] = useState(false);
+  const [historyGrade, setHistoryGrade] = useState("all");
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
 
   // Newest first; the featured card shows the latest unless the patient picks another.
@@ -56,11 +69,19 @@ export function Dashboard() {
   );
   const featuredScan =
     sortedScans.find((scan) => scan.id === selectedScanId) ?? sortedScans[0];
+  const filteredScans =
+    historyGrade === "all"
+      ? sortedScans
+      : sortedScans.filter(
+        (scan) => String(scan.grade) === historyGrade
+      );
   const { data: notes, setData: setNotes } = useApi(listMyNotes, []);
 
   const {
     data: consents,
     setData: setConsents,
+    loading: consentsLoading,
+    error: consentsError,
   } = useApi(listConsents, []);
 
   const { data: doctors } = useApi(listDoctors, []);
@@ -69,6 +90,72 @@ export function Dashboard() {
     data: appointments,
     setData: setAppointments,
   } = useApi<Appointment[]>(listAppointments, []);
+
+  const {
+    data: notifications,
+    setData: setNotifications,
+  } = useApi<PatientNotification[]>(
+    listMyNotifications,
+    []);
+
+
+
+  const {
+    data: rescheduleProposals,
+    setData: setRescheduleProposals,
+  } = useApi<RescheduleProposal[]>(
+    listMyRescheduleProposals,
+    []
+  );
+
+
+async function handleRescheduleResponse(
+  proposal: RescheduleProposal,
+  accept: boolean
+) {
+  try {
+    await respondToRescheduleProposal(proposal.id, accept);
+
+    setRescheduleProposals(
+      rescheduleProposals.filter((item) => item.id !== proposal.id)
+    );
+
+    if (accept) {
+      setAppointments(
+        appointments.map((appointment) =>
+          appointment.id === proposal.appointment_id
+            ? {
+                ...appointment,
+                date: proposal.proposed_date,
+                time: proposal.proposed_time,
+                status: "confirmed" as const,
+              }
+            : appointment
+        )
+      );
+    }
+  } catch (error) {
+    alert(errorMessage(error));
+  }
+}
+
+
+  async function handleMarkAsRead(notificationId: string) {
+    try {
+      await markNotificationAsRead(notificationId);
+
+      setNotifications(
+        notifications.map((notification) =>
+          notification.id === notificationId
+            ? { ...notification, is_read: 1 }
+            : notification
+        )
+      );
+    } catch (error) {
+      alert(errorMessage(error));
+    }
+  }
+
 
   const [showAllNotes, setShowAllNotes] = useState(false);
   const [removingNoteId, setRemovingNoteId] = useState<string | null>(null);
@@ -109,8 +196,8 @@ export function Dashboard() {
 
   const selectedDoctor = activeConsent
     ? doctors.find(
-        (doctor) => doctor.id === activeConsent.doctor_id
-      )
+      (doctor) => doctor.id === activeConsent.doctor_id
+    )
     : undefined;
 
   const careDoctorName =
@@ -124,12 +211,12 @@ export function Dashboard() {
 
   const initials = careDoctorName
     ? careDoctorName
-        .replace(/^Dr\.\s*/i, "")
-        .split(" ")
-        .map((word) => word[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
+      .replace(/^Dr\.\s*/i, "")
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase()
     : "";
 
   const today = new Date();
@@ -209,35 +296,35 @@ export function Dashboard() {
   }
 
   async function removeClinician() {
-  if (!activeConsent) {
-    return;
-  }
+    if (!activeConsent) {
+      return;
+    }
 
-  const confirmed = window.confirm(
-    "Remove this clinician? They will no longer have access to your screening records."
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-  setClinicianError("");
-  setSavingDoctorId(activeConsent.doctor_id);
-
-  try {
-    const updatedConsent = await setConsent(
-      activeConsent.doctor_id,
-      "revoked"
+    const confirmed = window.confirm(
+      "Remove this clinician? They will no longer have access to your screening records."
     );
 
-    setConsents([updatedConsent]);
-    setClinicianPicker(false);
-  } catch (err) {
-    setClinicianError(errorMessage(err));
-  } finally {
-    setSavingDoctorId(null);
+    if (!confirmed) {
+      return;
+    }
+
+    setClinicianError("");
+    setSavingDoctorId(activeConsent.doctor_id);
+
+    try {
+      const updatedConsent = await setConsent(
+        activeConsent.doctor_id,
+        "revoked"
+      );
+
+      setConsents([updatedConsent]);
+      setClinicianPicker(false);
+    } catch (err) {
+      setClinicianError(errorMessage(err));
+    } finally {
+      setSavingDoctorId(null);
+    }
   }
-}
 
   return (
     <AppShell>
@@ -249,10 +336,62 @@ export function Dashboard() {
             <h1><PatientGreeting /></h1>
           </div>
 
-          <Link className="btn btn-lg" to="/analyze">
-            <ScanEye />
-            New screening
-          </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", position: "relative" }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowNotifications(!showNotifications)}
+              aria-label="Notifications"
+            >
+              <Bell size={20} />
+              {notifications.filter((n) => n.is_read === 0).length}
+            </button>
+
+            {showNotifications && (
+              <div
+                className="panel"
+                style={{
+                  position: "absolute",
+                  top: "calc(100% + 8px)",
+                  right: 0,
+                  width: "340px",
+                  maxWidth: "90vw",
+                  maxHeight: "320px",
+                  overflowY: "auto",
+                  padding: "16px",
+                  zIndex: 20,
+                }}
+              >
+                <h3>Notifications</h3>
+
+                {notifications.length === 0 ? (
+                  <p>No Notifications yet.</p>
+                ) : (
+                  notifications.map((notification) => (
+                    <div key={notification.id} style={{ marginTop: "12px" }}>
+                      <strong>{notification.title}</strong>
+                      <p>{notification.message}</p>
+                      {notification.is_read=== 0 && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => void handleMarkAsRead(notification.id)}
+                          style={{ marginTop: "8px" }}
+                        >
+                          Mark as Read
+                        </button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            <Link className="btn" to="/analyze">
+              <ScanEye />
+              New screening
+            </Link>
+          </div>
         </header>
 
         <div className="dash-grid">
@@ -279,33 +418,23 @@ export function Dashboard() {
                     <span>{new Date(featuredScan.created_at).toLocaleString()}</span>
                   </div>
 
-                  <div className="feature-body">
-                    <ResearchScanImage
-                      scanId={featuredScan.id}
-                      alt={`Retinal image ${featuredScan.filename || featuredScan.id}`}
-                      className="feature-image"
-                    />
-
-                    <div className="feature-info">
-                      <span className={`grade grade-${featuredScan.grade}`}>
-                        Level {featuredScan.grade}
-                      </span>
-                      <h2>{featuredScan.label}</h2>
-                      <p className="feature-confidence">
-                        {(featuredScan.confidence * 100).toFixed(1)}% model confidence
-                      </p>
-
-                      <ResearchScanExplanation
-                        scanId={featuredScan.id}
-                        grade={featuredScan.grade}
-                        label={featuredScan.label}
-                      />
-
-                      <p className="feature-disclaimer">
-                        Experimental research result. Not a diagnosis.
-                      </p>
-                    </div>
-                  </div>
+                  <DownloadScreeningReport
+                    key={featuredScan.id}
+                    scan={featuredScan}
+                    scans={sortedScans}
+                    clinician={
+                      careDoctorName
+                        ? {
+                          name: careDoctorName,
+                          specialty: selectedDoctor?.specialty,
+                          clinic: selectedDoctor?.clinic,
+                        }
+                        : null
+                    }
+                    clinicianReady={
+                      !consentsLoading && !consentsError
+                    }
+                  />
                 </>
               )}
             </article>
@@ -314,15 +443,54 @@ export function Dashboard() {
               <article className="panel">
                 <div className="panel-head">
                   <h2 className="card-title">History</h2>
-                  {sortedScans.length > 4 && (
+                  {filteredScans.length > 4 && (
                     <Button variant="ghost" size="sm" onClick={() => setShowAllScans((v) => !v)}>
-                      {showAllScans ? "Show fewer" : `View all (${sortedScans.length})`}
+                      {showAllScans ? "Show fewer" : `View all (${filteredScans.length})`}
                     </Button>
                   )}
                 </div>
 
+                <div className="history-filter">
+                  <select
+                    value={historyGrade}
+                    aria-label="Filter screenings by severity level"
+                    onChange={(e) => {
+                      setHistoryGrade(e.target.value);
+                      setShowAllScans(false);
+                    }}
+                  >
+                    <option value="all">All screening levels</option>
+                    <option value="0">Level 0 — No DR</option>
+                    <option value="1">Level 1 — Mild NPDR</option>
+                    <option value="2">Level 2 — Moderate NPDR</option>
+                    <option value="3">Level 3 — Severe NPDR</option>
+                    <option value="4">Level 4 — Proliferative DR</option>
+                  </select>
+
+                  <p className="muted-copy" role="status">
+                    {filteredScans.length} of {sortedScans.length} screenings
+                  </p>
+                </div>
+
                 <div className="history-list">
-                  {(showAllScans ? sortedScans : sortedScans.slice(0, 4)).map((scan) => (
+                  {filteredScans.length === 0 && (
+                    <div className="history-empty">
+                      <ScanEye size={30} aria-hidden="true" />
+
+                      <strong>No matching screenings</strong>
+
+                      <p>Try selecting a different screening level.</p>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setHistoryGrade("all")}
+                      >
+                        Clear filter
+                      </Button>
+                    </div>
+                  )}
+                  {(showAllScans ? filteredScans : filteredScans.slice(0, 4)).map((scan) => (
                     <button
                       key={scan.id}
                       type="button"
@@ -353,6 +521,9 @@ export function Dashboard() {
 
             <article className="panel">
               <h2 className="card-title">Next appointment</h2>
+              {nextAppointment && (
+                <AppointmentCountdown appointment={nextAppointment} />
+              )}
 
               {nextAppointment ? (
                 <div className="side-block">
@@ -369,7 +540,46 @@ export function Dashboard() {
               ) : (
                 <p className="side-muted side-block">Nothing scheduled.</p>
               )}
+              {rescheduleProposals.length > 0 && (
+                <div className="side-block">
+                  <h3>Proposed Appointment Changes</h3>
 
+                  {rescheduleProposals.map((proposal) => (
+                    <div key={proposal.id} style={{ marginTop: "16px" }}>
+                      <p>
+                        <strong>Doctor:</strong> {proposal.doctor_name}
+                      </p>
+
+                      <p>
+                        <strong>Original:</strong> {(proposal.current_date)} at {" "}
+                        {(proposal.current_time)}
+                      </p>
+
+                      <p>
+                        <strong>Proposed:</strong> {(proposal.proposed_date)} at {" "}
+                        {(proposal.proposed_time)}
+                      </p>
+
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                        <Button
+                          size="sm"
+                          onClick={() => void handleRescheduleResponse(proposal, true)}
+                        >
+                          Accept New Time
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void handleRescheduleResponse(proposal, false)}
+                        >
+                          Decline New Time
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <Button variant="outline" className="w-full" onClick={() => setBooking(true)}>
                 <CalendarPlus />
                 Book appointment
