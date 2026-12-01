@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarDays,
   LayoutDashboard,
   LogIn,
@@ -81,7 +82,7 @@ export function AppShell({
       }`}
     >
       <header className="site-header">
-        <div className="site-nav">
+        <div className={`site-nav${signedIn && portalRole === "patient" ? " site-nav--education" : ""}`}>
           <Link
             to="/"
             className="brand-link"
@@ -111,6 +112,18 @@ export function AppShell({
             {!signedIn && (
               <Link to="/book" className="btn btn-ghost btn-sm header-booking">
                 <CalendarDays /> Book an appointment
+              </Link>
+            )}
+
+            {signedIn && portalRole === "patient" && (
+              <Link
+                to="/learn"
+                className="btn btn-ghost btn-sm openi-learn-shortcut"
+                aria-label="Learn about eye health"
+                title="Patient education"
+              >
+                <BookOpen aria-hidden="true" />
+                <span>Learn</span>
               </Link>
             )}
 
