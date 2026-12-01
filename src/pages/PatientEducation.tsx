@@ -1,5 +1,6 @@
 import { BookOpen, Info } from "lucide-react";
 import { AppShell } from "../components/AppShell";
+import { EducationIntroduction } from "../components/EducationIntroduction";
 import "./PatientEducation.css";
 
 export function PatientEducation() {
@@ -23,6 +24,8 @@ export function PatientEducation() {
             <p>Explore information about diabetic retinopathy and retinal screening in one place.</p>
           </div>
         </section>
+
+        <EducationIntroduction />
 
         <aside className="education-notice" aria-label="Educational disclaimer">
           <Info size={18} aria-hidden="true" />
