@@ -3,6 +3,7 @@ import { AppShell } from "../components/AppShell";
 import { EducationIntroduction } from "../components/EducationIntroduction";
 import { EducationGradeExplorer } from "../components/EducationGradeExplorer";
 import { EducationSymptoms } from "../components/EducationSymptoms";
+import { EducationRiskFactors } from "../components/EducationRiskFactors";
 import "./PatientEducation.css";
 
 export function PatientEducation() {
@@ -30,6 +31,7 @@ export function PatientEducation() {
         <EducationIntroduction />
         <EducationGradeExplorer />
         <EducationSymptoms />
+        <EducationRiskFactors />
 
         <aside className="education-notice" aria-label="Educational disclaimer">
           <Info size={18} aria-hidden="true" />
