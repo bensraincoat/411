@@ -15,7 +15,7 @@ type Explanation = {
 type GradeEducation = { title: string; overview: string; typicalFindings: string };
 
 // These describe clinical categories in general, NOT findings detected in this image.
-const categoryEducation: Record<number, GradeEducation> = {
+export const categoryEducation: Record<number, GradeEducation> = {
   0: {
     title: "Understanding No DR (Grade 0)",
     overview: "The model grouped this photograph with examples labeled No DR. In an eye examination, No DR means no visible diabetic-retinopathy changes were found. This prediction alone cannot prove that an eye is healthy.",

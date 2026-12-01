@@ -8,6 +8,7 @@ import { Book } from "./pages/Book";
 import { Auth } from "./pages/Auth";
 import { Dashboard } from "./pages/Dashboard";
 import { Doctor } from "./pages/Doctor";
+import { PatientEducation } from "./pages/PatientEducation";
 
 const titles: Record<string, string> = {
   "/": "openI — Diabetic Retinopathy Screening Support",
@@ -17,6 +18,7 @@ const titles: Record<string, string> = {
   "/auth": "Sign in or register — openI",
   "/dashboard": "Patient dashboard — openI",
   "/doctor": "Clinician workspace — openI",
+  "/learn": "Patient education — openI",
 };
 
 function NotFound() {
@@ -35,6 +37,7 @@ export default function App() {
       <Route path="/auth" element={<Auth />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/doctor" element={<Doctor />} />
+      <Route path="/learn" element={<PatientEducation />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -1,0 +1,216 @@
+/* Patient education inherits the shared openI theme in both modes. */
+.patient-education {
+  display: grid;
+  gap: 20px;
+  min-height: calc(100svh - 140px);
+  align-content: start;
+}
+
+.patient-education .education-heading { margin-bottom: 0; }
+.education-heading p { margin-top: 8px; color: var(--muted-foreground); }
+
+.patient-education .education-welcome {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.education-welcome-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.patient-education .education-welcome h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.education-welcome-copy p { color: var(--muted-foreground); }
+
+.education-welcome-icon {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--primary);
+}
+
+.education-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background: var(--muted);
+  color: var(--foreground);
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.education-notice svg { flex: none; margin-top: 2px; color: var(--primary); }
+
+.site-nav .openi-learn-shortcut {
+  color: var(--ink-foreground);
+  white-space: nowrap;
+}
+
+.site-nav .openi-learn-shortcut:hover,
+.site-nav .openi-learn-shortcut[data-status="active"] {
+  background: color-mix(in oklab, var(--ink-foreground) 12%, transparent);
+}
+
+@media (max-width: 620px) {
+  .site-nav .openi-learn-shortcut { padding-inline: 8px; }
+  .site-nav .openi-learn-shortcut span { display: none; }
+  .site-nav .openi-learn-shortcut svg { width: 16px; height: 16px; }
+  .patient-education .education-welcome { padding: 20px; gap: 14px; }
+  .education-welcome-icon { width: 54px; height: 54px; }
+  .education-welcome-icon svg { width: 26px; height: 26px; }
+}
+
+@media (max-width: 400px) {
+  .site-nav.site-nav--education { flex-wrap: wrap; gap: 0 10px; padding-block: 8px; }
+  .site-nav.site-nav--education .nav-actions { flex-wrap: wrap; max-width: 100%; }
+  .patient-education .education-welcome { flex-direction: column; align-items: flex-start; }
+}
+
+/* A compact, patient-friendly introduction to diabetic retinopathy. */
+.patient-education .education-intro { gap: 18px; }
+
+.education-intro-heading { display: grid; gap: 8px; }
+.patient-education .education-intro h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.education-intro-heading p { color: var(--muted-foreground); max-width: 76ch; }
+
+.education-intro-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.education-intro-facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--primary);
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.education-fact-icon svg { width: 20px; height: 20px; }
+.education-intro-facts h3 { font-size: 16px; line-height: 1.4; }
+.education-intro-facts p { color: var(--muted-foreground); font-size: 14px; margin-top: 4px; }
+.education-source { justify-self: start; font-size: 13px; flex-wrap: wrap; }
+
+@media (max-width: 780px) {
+  .education-intro-facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .patient-education .education-intro { padding: 20px; }
+}
+
+/* Interactive DR grade explorer, using the portal's existing severity hues. */
+.education-stages { scroll-margin-top: 110px; }
+
+.education-grade-selector {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.education-grade-choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 76px;
+  text-align: center;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.education-grade-choice:hover { border-color: var(--primary); }
+.education-grade-choice[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.education-grade-number {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+.education-grade-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.education-grade-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-grade-detail-icon {
+  width: 52px;
+  height: 52px;
+}
+.education-grade-detail-icon svg { width: 24px; height: 24px; }
+.education-grade-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.education-grade-copy h3 {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.education-grade-copy p, .education-grade-note { color: var(--muted-foreground); }
+.education-grade-note { font-size: 13px; }
+
+@media (max-width: 620px) {
+  .education-grade-selector { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .education-grade-choice { min-height: 65px; }
+  .education-grade-detail { gap: 10px; padding: 14px; }
+  .education-grade-detail-icon { display: none; }
+}
