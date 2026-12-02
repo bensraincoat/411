@@ -214,3 +214,190 @@
   .education-grade-detail { gap: 10px; padding: 14px; }
   .education-grade-detail-icon { display: none; }
 }
+
+/* Expanded grade descriptions remain compact and follow both theme palettes. */
+.education-grade-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.education-grade-fact {
+  min-width: 0;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-grade-fact h4 {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.education-grade-fact h4 svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.education-grade-fact p { font-size: 14px; line-height: 1.5; }
+.education-grade-guidance {
+  display: grid;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.education-grade-guidance strong { color: var(--foreground); }
+.education-grade-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+@media (max-width: 780px) {
+  .education-grade-facts { grid-template-columns: 1fr; }
+}
+
+/* Original educational retinal diagrams, independent of model inputs. */
+.education-retina-figure {
+  display: grid;
+  gap: 8px;
+  flex: 0 0 clamp(175px, 25%, 230px);
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-retina-kicker {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.education-retina-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.education-retina-figure figcaption {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.education-retina-figure figcaption strong { color: var(--foreground); }
+.education-retina-figure figcaption small {
+  font-size: 11px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 780px) {
+  .education-grade-detail { flex-direction: column; align-items: stretch; }
+  .education-retina-figure {
+    width: min(100%, 264px);
+    align-self: center;
+    flex: none;
+  }
+}
+
+/* Symptom education uses distinct, readable notices in both themes. */
+.education-symptoms { scroll-margin-top: 110px; }
+.education-symptom-note,
+.education-urgent-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+}
+.education-symptom-note {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.education-symptom-note > svg,
+.education-urgent-note > svg { flex: none; margin-top: 2px; }
+.education-symptom-note > svg { color: var(--primary); }
+.education-symptom-note p,
+.education-urgent-note p {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.education-urgent-note {
+  border: 1px solid color-mix(in oklab, var(--destructive) 40%, var(--border));
+  background: color-mix(in oklab, var(--destructive) 7%, var(--card));
+  color: var(--foreground);
+}
+.education-urgent-note > svg,
+.education-urgent-note h3 { color: var(--destructive); }
+.education-urgent-note h3 { font-size: 15px; font-weight: 700; }
+
+/* Risk factor cards keep related information in a compact grid. */
+.education-risk { scroll-margin-top: 110px; }
+.education-risk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 680px) {
+  .education-risk-grid { grid-template-columns: 1fr; }
+}
+
+/* Education topic navigation uses shared theme tokens and scales to new tabs. */
+.education-tab-layout,
+.education-tab-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.education-tab-panel[hidden] { display: none; }
+
+.education-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.education-tab {
+  flex: 1 1 132px;
+  min-height: 44px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.education-tab svg { flex: none; }
+.education-tab:hover:not([aria-selected="true"]) { background: var(--card); }
+.education-tab[aria-selected="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.education-tab:focus-visible,
+.education-tab-panel:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .education-tab { flex-basis: 92px; font-size: 13px; padding-inline: 8px; gap: 5px; }
+  .education-tab svg { width: 15px; height: 15px; }
+  .education-tab-layout, .education-tab-panel { gap: 14px; }
+}

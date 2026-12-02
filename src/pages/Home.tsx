@@ -1,6 +1,6 @@
 import {
   ArrowRight,
-  ClipboardPlus,
+  BookOpen,
   ScanEye,
   ScanSearch,
   Share2,
@@ -40,12 +40,6 @@ const roles = [
     cta: "Patient portal",
   },
   {
-    icon: ClipboardPlus,
-    title: "Nurses",
-    text: "Upload photographs during a visit and pass results to the care team.",
-    soon: true,
-  },
-  {
     icon: Stethoscope,
     title: "Ophthalmologists",
     text: "Review shared results, run your own screenings, and leave guidance.",
@@ -71,9 +65,9 @@ export function Home() {
             </p>
 
             <div className="hero-actions">
-              <Link className="btn btn-lg" to="/analyze">
-                Start a screening
-                <ArrowRight />
+              <Link className="btn btn-lg" to="/learn">
+                <BookOpen aria-hidden="true" />
+                Learn about diabetic retinopathy
               </Link>
 
               <Link className="text-link" to="/auth">
@@ -107,19 +101,16 @@ export function Home() {
             <h2 id="team-heading" className="home-heading">Built for the whole care team</h2>
 
             <ul className="home-list">
-              {roles.map(({ icon: Icon, title, text, to, cta, soon }) => (
+              {roles.map(({ icon: Icon, title, text, to, cta }) => (
                 <li key={title}>
                   <Icon aria-hidden="true" />
                   <div>
                     <strong>
                       {title}
-                      {soon && <span className="soon-tag">Coming soon</span>}
-                      {to && (
-                        <Link className="text-link" to={to}>
-                          {cta}
-                          <ArrowRight />
-                        </Link>
-                      )}
+                      <Link className="text-link" to={to}>
+                        {cta}
+                        <ArrowRight />
+                      </Link>
                     </strong>
                     <span>{text}</span>
                   </div>
