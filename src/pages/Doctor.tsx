@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { FileText, ScanEye, Search, ShieldCheck } from "lucide-react";
+import { FileText, Search, ShieldCheck } from "lucide-react";
 
 import { AppShell } from "../components/AppShell";
 import { Button, Input } from "../components/ui";
-import { Link } from "../router";
 
 import {
   errorMessage,
@@ -390,11 +389,6 @@ export function Doctor() {
               <span><strong>{stats.todays_visits}</strong> visits today</span>
             </p>
           </div>
-
-          <Link className="btn btn-lg" to="/analyze">
-            <ScanEye />
-            New screening
-          </Link>
         </header>
 
 
