@@ -69,11 +69,6 @@ export function Home() {
                 <BookOpen aria-hidden="true" />
                 Learn about diabetic retinopathy
               </Link>
-
-              <Link className="text-link" to="/auth">
-                Sign in
-                <ArrowRight />
-              </Link>
             </div>
           </div>
 

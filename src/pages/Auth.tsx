@@ -5,7 +5,7 @@ import { Eye, Stethoscope } from "lucide-react";
 import { AppShell } from "../components/AppShell";
 import { Button, Input } from "../components/ui";
 import { useNavigation } from "../router";
-import { errorMessage, googleSignInUrl, login, register as registerAccount, type Role } from "../api";
+import { errorMessage, login, register as registerAccount, type Role } from "../api";
 
 const CONDITIONS = ["Diabetes", "Hypertension", "High cholesterol", "Previous eye condition"];
 
@@ -111,8 +111,6 @@ export function Auth() {
               {error && <p className="form-error" role="alert">{error}</p>}
               <Button size="lg" type="submit" disabled={busy}>{register ? "Create account" : "Sign in"}</Button>
             </form>
-            <div className="or"><span>or</span></div>
-            <Button variant="outline" size="lg" className="google-button" onClick={() => { window.location.href = googleSignInUrl(); }}><b>G</b>Continue with Google</Button>
           </fieldset>
         </section>
       </main>

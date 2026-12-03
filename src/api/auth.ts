@@ -25,8 +25,3 @@ export async function logout() {
   try { await apiRequest("/api/auth/logout", { method: "POST" }); } catch { /* ignore */ }
   tokenStore.clear();
 }
-
-/** Redirects to GET /auth/google if your Flask app implements Google OAuth. */
-export function googleSignInUrl() {
-  return "/api/auth/google";
-}
